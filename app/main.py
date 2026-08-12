@@ -53,7 +53,7 @@ db.init_db()
 @app.get("/", include_in_schema=False)
 def home(request: Request):
     return templates.TemplateResponse(
-        "index.html", {"request": request, "app_env": "local", "api_base": ""}
+        request, "index.html", {"app_env": "local", "api_base": ""}
     )
 
 

@@ -310,14 +310,14 @@ async function checkHealthEndpoints() {
 			});
 			console.log(response);
 			if (response.status === 200) {
-				statusIcon.style.color = 'green';
+				statusIcon.className = 'status-dot ok';
 				statusText.textContent = 'Mattermost';
 			} else {
-				statusIcon.style.color = 'red';
+				statusIcon.className = 'status-dot down';
 				statusText.textContent = 'Mattermost';
 			}
 		} catch (error) {
-			statusIcon.style.color = 'red';
+			statusIcon.className = 'status-dot down';
 			statusText.textContent = 'Mattermost';
 		}
 	}
@@ -330,17 +330,14 @@ async function checkHealthEndpoints() {
 			const response = await fetch(url + '/api/health');
 			console.log(response);
 			if (response.status === 200) {
-				// If the response is 200, set green icon and "Healthy"
-				statusIcon.style.color = 'green';
+				statusIcon.className = 'status-dot ok';
 				statusText.textContent = 'API';
 			} else {
-				// If the response is not 200, set red icon and "Unhealthy"
-				statusIcon.style.color = 'red';
+				statusIcon.className = 'status-dot down';
 				statusText.textContent = 'API';
 			}
 		} catch (error) {
-			// If there's an error (e.g., network issue), set red icon and "Unreachable"
-			statusIcon.style.color = 'red';
+			statusIcon.className = 'status-dot down';
 			statusText.textContent = 'API';
 		}
 	}
