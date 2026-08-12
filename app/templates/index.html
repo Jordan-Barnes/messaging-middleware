@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Registered Hooks</title>
+		<link rel="stylesheet" href="/static/styles.css" />
+	</head>
+	<body>
+		<div class="container">
+			<div style="display: flex; gap: 32px; padding-bottom: 16px">
+				<div>
+					<span class="status" id="mattermost-status" style="font-size: 20px"
+						>&#9679;</span
+					>
+					<span id="mattermost-status-text">Checking...</span>
+				</div>
+
+				<div>
+					<span class="status" id="api-status" style="font-size: 20px"
+						>&#9679;</span
+					>
+					<span id="api-status-text">Checking...</span>
+				</div>
+			</div>
+
+			<div class="tab">
+				<button
+					class="tablinks"
+					onclick="openSection(event, 'admin')"
+					id="defaultOpen"
+				>
+					Admin
+				</button>
+				<button class="tablinks" onclick="openSection(event, 'hooks')">
+					Hooks
+				</button>
+				<button class="tablinks" onclick="openSection(event, 'subscriptions')">
+					Subscriptions
+				</button>
+			</div>
+
+			<div id="admin" class="tabcontent">
+				<div class="wizard-launch-banner">
+					<div>
+						<strong>New here?</strong> Set up a hook, subscribe it to a
+						topic, and send a test message — all in one guided flow.
+					</div>
+					<button id="wizardLaunchButton" class="wizard-launch-btn" type="button">
+						Quick Setup Wizard
+					</button>
+				</div>
+				<div style="display: flex; flex-wrap: wrap; gap: 16px">
+					<div class="basicform">
+						<header>
+							<h2>Create Hook</h2>
+						</header>
+
+						<div>
+							<div>
+								<label for="organization_id">ID</label>
+								<input
+									type="text"
+									id="organization_id"
+									placeholder="Enter ID"
+								/>
+
+								<label for="hook_url">Hook URL</label>
+								<input type="text" id="hook_url" placeholder="Enter Hook URL" />
+
+								<label for="platform">Platform</label>
+								<input type="text" id="platform" placeholder="Enter Platform" />
+
+								<label for="display_name">Display Name</label>
+								<input
+									type="text"
+									id="display_name"
+									placeholder="Enter Display Name"
+								/>
+							</div>
+
+							<button id="hookCreateButton">Create</button>
+                            <button id="hookDeleteButton">Delete</button>
+
+						</div>
+					</div>
+					<div class="basicform">
+						<header>
+							<h2>Subscribe</h2>
+						</header>
+
+						<div>
+							<div>
+								<label for="topic_filter">Topic</label>
+								<input
+									type="text"
+									id="topicmongo"
+									placeholder="Enter topic(s) here"
+								/>
+								<label for="mongoid">Hook IDs</label>
+								<div class="autocomplete-wrapper">
+									<input
+										type="text"
+										id="mongoid"
+										placeholder="Search or enter hook id here)"
+										autocomplete="off"
+									/>
+									<div id="hook-id-suggestions" class="suggestions"></div>
+								</div>
+							</div>
+
+							<button id="subscribeButton">Subscribe</button>
+                            <button id="unSubscribeButton">Unsubscribe</button>
+
+						</div>
+					</div>
+
+     
+
+					<div class="basicform">
+						<header>
+							<h2>Message</h2>
+						</header>
+
+						<div>
+							<div>
+								<label for="topic_filter">Topic</label>
+								<input
+									type="text"
+									id="topic_filter"
+									placeholder="Enter topic here"
+								/>
+							</div>
+
+							<div>
+								<label for="message">Message</label>
+								<textarea
+									id="message"
+									rows="4"
+									cols="50"
+									placeholder="Enter your message here"
+								></textarea>
+							</div>
+
+							<button id="sendButton">Send Message</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div id="hooks" class="tabcontent">
+				<!-- Search bar for filtering webhooks by platform -->
+				<div>
+					<input
+						type="text"
+						id="search-platform"
+						placeholder="Search by platform (e.g., Google, Slack)"
+						oninput="searchWebhooks()"
+					/>
+				</div>
+
+				<div id="webhook-list">
+					<table>
+						<thead>
+							<tr>
+								<th>Platform</th>
+								<th>MongoID</th>
+								<th>ID</th>
+								<th>Webhook URL</th>
+								<th>Display Name</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody id="webhook-data">
+							<!-- Dynamic webhook data will be loaded here -->
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div id="subscriptions" class="tabcontent">
+				<div id="subscription-list">
+					<table>
+						<thead>
+							<tr>
+								<th>topic_filter</th>
+								<th>hooks</th>
+								<th>actions</th>
+							</tr>
+						</thead>
+						<tbody id="subscription-data">
+							<!-- Dynamic webhook data will be loaded here -->
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<div id="error-popup" class="error-popup-overlay" role="dialog" aria-modal="true">
+			<div class="error-popup">
+				<h3 id="error-popup-title">Error</h3>
+				<pre id="error-popup-details"></pre>
+				<button id="error-popup-close" type="button">Close</button>
+			</div>
+		</div>
+
+		<div id="token-overlay" class="token-overlay" role="dialog" aria-modal="true">
+			<div class="token-modal">
+				<button
+					id="token-close"
+					class="token-close"
+					type="button"
+					aria-label="Close token manager"
+				>
+					&times;
+				</button>
+				<h2 class="token-title">Message tokens</h2>
+				<p class="token-subtitle">
+					Optional per-subscription tokens for
+					<code id="token-topic"></code>. Send one in the
+					<code>X-Subscription-Token</code> header to message this topic without a
+					central-auth client. A central-auth Bearer token is still the preferred
+					method.
+				</p>
+
+				<div class="token-generate-row">
+					<input
+						type="text"
+						id="token-label"
+						placeholder="Optional label (e.g. CI pipeline)"
+					/>
+					<button id="token-generate" class="token-generate-btn" type="button">
+						Generate token
+					</button>
+				</div>
+
+				<div id="token-new" class="token-new" style="display: none">
+					<strong>Copy this token now — it is shown only once.</strong>
+					<div class="token-new-row">
+						<code id="token-new-value"></code>
+						<button id="token-copy" class="token-copy-btn" type="button">
+							Copy
+						</button>
+					</div>
+				</div>
+
+				<div class="token-examples">
+					<div class="token-examples-header">
+						<span>Send a message with this token</span>
+						<div class="token-lang-tabs" id="token-lang-tabs">
+							<button type="button" data-lang="curl" class="active">
+								curl
+							</button>
+							<button type="button" data-lang="python">Python</button>
+							<button type="button" data-lang="node">Node</button>
+						</div>
+					</div>
+					<div class="token-example-block">
+						<button
+							id="token-example-copy"
+							class="token-copy-btn"
+							type="button"
+						>
+							Copy
+						</button>
+						<pre><code id="token-example-code"></code></pre>
+					</div>
+					<p class="token-example-note">
+						Replace the token with the one shown above (only visible once).
+						The topic must match this subscription's filter.
+					</p>
+				</div>
+
+				<table class="token-table">
+					<thead>
+						<tr>
+							<th>Label</th>
+							<th>Prefix</th>
+							<th>Created</th>
+							<th>Status</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody id="token-list">
+						<!-- token rows -->
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div id="wizard-overlay" class="wizard-overlay" role="dialog" aria-modal="true">
+			<div class="wizard-modal">
+				<button
+					id="wizard-close"
+					class="wizard-close"
+					type="button"
+					aria-label="Close wizard"
+				>
+					&times;
+				</button>
+				<h2 class="wizard-title">Setup Wizard</h2>
+
+				<ol class="wizard-steps" id="wizard-steps">
+					<li data-step="1" class="active">Create hook</li>
+					<li data-step="2">Subscribe</li>
+					<li data-step="3">Test message</li>
+				</ol>
+
+				<!-- Step 1: create hook(s) -->
+				<div class="wizard-pane" data-pane="1">
+					<p class="wizard-hint">
+						A hook is the destination (Mattermost / Slack / Google Chat
+						incoming webhook) that messages are posted to. Add one or more —
+						they'll all be subscribed to the topic in the next step.
+					</p>
+					<label for="wiz_organization_id">ID</label>
+					<input type="text" id="wiz_organization_id" placeholder="Enter ID" />
+
+					<label for="wiz_hook_url">Hook URL</label>
+					<input
+						type="text"
+						id="wiz_hook_url"
+						placeholder="Incoming webhook URL"
+					/>
+
+					<label for="wiz_platform">Platform</label>
+					<input
+						type="text"
+						id="wiz_platform"
+						placeholder="mattermost / slack / google"
+					/>
+
+					<label for="wiz_display_name">Display Name</label>
+					<input
+						type="text"
+						id="wiz_display_name"
+						placeholder="A friendly name for this hook"
+					/>
+
+					<button
+						id="wiz_add_hook"
+						class="wizard-secondary wizard-add-hook"
+						type="button"
+					>
+						+ Add hook to list
+					</button>
+
+					<ul id="wiz_hook_list" class="wizard-hook-list"></ul>
+				</div>
+
+				<!-- Step 2: subscribe -->
+				<div class="wizard-pane" data-pane="2" hidden>
+					<p class="wizard-hint">
+						Subscribe your new
+						<strong id="wiz_created_hook_label">hook(s)</strong> to a topic
+						filter. Supports MQTT wildcards (<code>+</code> single level,
+						<code>#</code> multi level).
+					</p>
+					<label for="wiz_topic_filter">Topic filter</label>
+					<input
+						type="text"
+						id="wiz_topic_filter"
+						placeholder="e.g. devops/portal/deployments/#"
+					/>
+				</div>
+
+				<!-- Step 3: test message -->
+				<div class="wizard-pane" data-pane="3" hidden>
+					<p class="wizard-hint">
+						Send a message to a concrete topic that matches your filter.
+						Replace any <code>+</code>/<code>#</code> wildcards with real
+						values.
+					</p>
+					<label for="wiz_msg_topic">Topic</label>
+					<input type="text" id="wiz_msg_topic" placeholder="e.g. devops/portal/deployments/prod" />
+
+					<label for="wiz_msg_body">Message</label>
+					<textarea
+						id="wiz_msg_body"
+						rows="3"
+						placeholder="Enter your test message"
+					></textarea>
+				</div>
+
+				<!-- Step 4: done -->
+				<div class="wizard-pane" data-pane="4" hidden>
+					<div class="wizard-done">
+						<h3>All set!</h3>
+						<pre id="wiz_summary"></pre>
+					</div>
+				</div>
+
+				<div id="wizard-status" class="wizard-status"></div>
+
+				<div class="wizard-nav">
+					<button id="wizard-back" class="wizard-secondary" type="button" hidden>
+						Back
+					</button>
+					<button id="wizard-next" class="wizard-primary" type="button">
+						Create hook &amp; continue
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			window.APP_ENV = '{{ app_env }}';
+			window.API_BASE = '{{ api_base }}';
+		</script>
+		<script src="/static/script.js"></script>
+		<footer>
+			<a href="{{ api_base }}/api/docs" target="_blank"
+				>Swagger API Documentation</a
+			>
+		</footer>
+
+		<script>
+			function openSection(evt, section) {
+				var i, tabcontent, tablinks;
+				tabcontent = document.getElementsByClassName('tabcontent');
+				for (i = 0; i < tabcontent.length; i++) {
+					tabcontent[i].style.display = 'none';
+				}
+				tablinks = document.getElementsByClassName('tablinks');
+				for (i = 0; i < tablinks.length; i++) {
+					tablinks[i].className = tablinks[i].className.replace(' active', '');
+				}
+				document.getElementById(section).style.display = 'block';
+				evt.currentTarget.className += ' active';
+			}
+			document.getElementById('defaultOpen').click();
+		</script>
+	</body>
+</html>
