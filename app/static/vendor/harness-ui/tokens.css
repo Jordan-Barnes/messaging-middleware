@@ -35,6 +35,8 @@
 
   /* Each state also needs a legible foreground and a tinted fill, because the
    * base hues above are too saturated to read as text on --bg. */
+  --primary-text: #a8abf7;
+  --primary-fill: rgba(99, 102, 241, 0.16);
   --success-text: #86efac;
   --success-fill: rgba(34, 197, 94, 0.14);
   --success-line: #1e4632;

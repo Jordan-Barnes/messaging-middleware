@@ -377,8 +377,8 @@ select:focus {
 }
 
 .badge-primary {
-  background: rgba(99, 102, 241, 0.16);
-  color: #a8abf7;
+  background: var(--primary-fill);
+  color: var(--primary-text);
 }
 
 /* ------------------------------ tables ------------------------------ */
@@ -504,6 +504,14 @@ select:focus {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: modal-pop 0.12s ease;
+}
+
+@keyframes modal-pop {
+  from {
+    transform: scale(0.97);
+    opacity: 0;
+  }
 }
 
 .modal-wide {
@@ -512,7 +520,7 @@ select:focus {
 
 .modal-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 16px 20px;
