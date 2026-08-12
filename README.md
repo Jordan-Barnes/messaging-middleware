@@ -70,5 +70,19 @@ app/
   platforms/     webhook adapters + per-platform handlers
   templates/     index.html
   static/        script.js, styles.css, icons
+    vendor/harness-ui/   shared stylesheet, generated - do not edit
 data/            sqlite db + app_secret (gitignored)
 ```
+
+## Styling
+
+The palette and the common components (topbar, buttons, panels, forms, tables,
+modals) come from `static/vendor/harness-ui/`, which is a generated copy of the
+stylesheet shared by the sibling apps. Do not edit those files: the canonical
+copy lives in the harness repo at `shared/ui/`, documented in its `STYLE.md`, and
+`harness/scripts/sync-ui.sh` overwrites the copy here from it.
+
+`static/styles.css` is this app's own layer and is the right place for anything
+specific to it, such as the setup wizard and the token manager. Prefer a token
+(`var(--text-dim)`) over a literal colour; a hex in that file is a sign a token is
+missing upstream.
