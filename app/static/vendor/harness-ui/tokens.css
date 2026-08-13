@@ -8,13 +8,14 @@
  * cronmaster already converged on independently, so adopting this file is a
  * no-op for them.
  *
- * Dark is the default, because the dashboards are dark. A light app sets
- * data-theme="light" on <html> and every value below is reassigned; no rule in
- * the app or in ui.css changes. Booklet does exactly that.
+ * Dark is the default, because the dashboards are dark. theme.js sets data-theme
+ * on <html> and every value below is reassigned; no rule in an app or in ui.css
+ * is written twice for it.
  *
- * An app that wants the vocabulary but not the appearance (again booklet, which
- * is warm paper and teal rather than slate and indigo) may take this file alone,
- * without ui.css, and reassign the values for both themes.
+ * An app that wants the vocabulary but not the appearance may take this file
+ * alone, without ui.css, and reassign the values for both themes. Nothing does at
+ * the moment - booklet, the one candidate, reads better sharing the components
+ * than reinventing them.
  */
 
 :root {
