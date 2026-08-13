@@ -95,7 +95,7 @@ td.tooltip-container {
 }
 
 .table td button:hover {
-	background: #262c3a;
+	background: var(--surface-hover);
 	border-color: var(--border-hover);
 }
 
@@ -119,7 +119,8 @@ td.tooltip-container {
 }
 
 /* Platform icons are remote PNGs with light backgrounds; a plate keeps them
- * legible on a dark surface. */
+ * legible on a dark surface. It stays near-white in the light theme too, since it
+ * is matching the icons rather than the page. */
 .icon {
 	width: 20px;
 	height: 20px;
@@ -175,7 +176,7 @@ td.tooltip-container {
 	background: var(--bg-code);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-sm);
-	color: #cdd3de;
+	color: var(--text-code);
 	font-family: var(--font-mono);
 	font-size: 12.5px;
 	line-height: 1.5;
@@ -318,7 +319,7 @@ td.tooltip-container {
 .wizard-steps li.active::before {
 	background: var(--primary);
 	border-color: var(--primary);
-	color: #fff;
+	color: var(--on-primary);
 }
 
 .wizard-steps li.done {

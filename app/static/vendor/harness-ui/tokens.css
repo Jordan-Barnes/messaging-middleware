@@ -8,8 +8,13 @@
  * cronmaster already converged on independently, so adopting this file is a
  * no-op for them.
  *
- * An app that wants the vocabulary but not the appearance (booklet) may take
- * this file alone and override the values, without pulling in ui.css.
+ * Dark is the default, because the dashboards are dark. A light app sets
+ * data-theme="light" on <html> and every value below is reassigned; no rule in
+ * the app or in ui.css changes. Booklet does exactly that.
+ *
+ * An app that wants the vocabulary but not the appearance (again booklet, which
+ * is warm paper and teal rather than slate and indigo) may take this file alone,
+ * without ui.css, and reassign the values for both themes.
  */
 
 :root {
@@ -20,11 +25,15 @@
   --bg-code: #0c0e14;
   --border: #2a3040;
   --border-hover: #3a4256;
+  /* Hovering a control that already sits on --bg-elev-2. */
+  --surface-hover: #262c3a;
 
   /* Text, in descending prominence. */
   --text: #e6e9ef;
   --text-dim: #99a1b3;
   --text-faint: #6f7787;
+  /* Code, which sits on --bg-code rather than on a page surface. */
+  --text-code: #cdd3de;
 
   /* Accent and state hues. Use these for fills that carry meaning. */
   --primary: #6366f1;
@@ -32,11 +41,14 @@
   --success: #22c55e;
   --danger: #ef4444;
   --warning: #f59e0b;
+  /* Text on a saturated fill. White in both themes, hence no light value. */
+  --on-primary: #ffffff;
 
   /* Each state also needs a legible foreground and a tinted fill, because the
    * base hues above are too saturated to read as text on --bg. */
   --primary-text: #a8abf7;
   --primary-fill: rgba(99, 102, 241, 0.16);
+  --primary-line: rgba(99, 102, 241, 0.35);
   --success-text: #86efac;
   --success-fill: rgba(34, 197, 94, 0.14);
   --success-line: #1e4632;
@@ -46,6 +58,15 @@
   --warning-text: #fcd34d;
   --warning-fill: rgba(245, 158, 11, 0.1);
   --warning-line: #4a3a1a;
+  /* The fill for a label that carries no state at all. */
+  --neutral-fill: rgba(153, 161, 179, 0.15);
+
+  /* Chrome that is tinted rather than filled. A translucent dark cannot simply
+   * be reused on a light page, so each of these needs a value per theme. */
+  --bg-glow: #1a1e2b;
+  --topbar-bg: rgba(15, 17, 23, 0.7);
+  --overlay-bg: rgba(6, 8, 13, 0.72);
+  --row-hover: rgba(255, 255, 255, 0.02);
 
   /* Shape. */
   --radius: 12px;
@@ -58,4 +79,59 @@
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   font-family: var(--font-sans);
+  color-scheme: dark;
+}
+
+/* Light.
+ *
+ * Only values change here: every token keeps the meaning it has above, so a
+ * component written for the dark theme is already correct in this one. Shape and
+ * type are shared by both themes and are not repeated - except the shadow, which
+ * has to be far softer over paper than it is over slate.
+ *
+ * The state hues are darkened rather than reused. #22c55e reads as a fill on
+ * #0f1117 and as a highlighter pen on #ffffff.
+ */
+:root[data-theme="light"] {
+  --bg: #f6f7fa;
+  --bg-elev: #ffffff;
+  --bg-elev-2: #eef0f5;
+  --bg-code: #f0f2f6;
+  --border: #dde1e9;
+  --border-hover: #c2c8d5;
+  --surface-hover: #e4e7ee;
+
+  --text: #171a23;
+  --text-dim: #576074;
+  --text-faint: #858da0;
+  --text-code: #2b3242;
+
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+
+  --primary-text: #4338ca;
+  --primary-fill: rgba(79, 70, 229, 0.1);
+  --primary-line: rgba(79, 70, 229, 0.32);
+  --success-text: #15803d;
+  --success-fill: rgba(22, 163, 74, 0.1);
+  --success-line: #b3e6c6;
+  --danger-text: #b91c1c;
+  --danger-fill: rgba(220, 38, 38, 0.08);
+  --danger-line: #f2c9c9;
+  --warning-text: #a16207;
+  --warning-fill: rgba(217, 119, 6, 0.1);
+  --warning-line: #f0dcae;
+  --neutral-fill: rgba(87, 96, 116, 0.12);
+
+  --bg-glow: #e7eaf3;
+  --topbar-bg: rgba(246, 247, 250, 0.78);
+  --overlay-bg: rgba(23, 26, 35, 0.42);
+  --row-hover: rgba(23, 26, 35, 0.03);
+
+  --shadow: 0 10px 30px rgba(23, 26, 35, 0.1);
+
+  color-scheme: light;
 }
